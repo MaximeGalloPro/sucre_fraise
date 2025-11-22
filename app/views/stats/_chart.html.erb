@@ -1,0 +1,227 @@
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+    <div class="card-flat">
+        <h5 class="text-lg font-semibold text-fraise-900 mb-4">Commandes par mois</h5>
+        <div class="chart-container">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card-flat">
+        <h5 class="text-lg font-semibold text-fraise-900 mb-4">Top Clients</h5>
+        <div class="chart-container">
+            <canvas id="guidesChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+
+    @media (max-width: 768px) {
+        .chart-container {
+            height: 11rem;
+        }
+    }
+</style>
+
+<script>
+    const DEBUG = false;
+
+    function log(message, data = null) {
+        if (DEBUG) {
+            const timestamp = new Date().toISOString().substr(11, 8);
+            if (data) {
+                console.log(`[Dashboard Debug ${timestamp}] ${message}:`, data);
+            } else {
+                console.log(`[Dashboard Debug ${timestamp}] ${message}`);
+            }
+        }
+    }
+
+    let charts = {
+        monthly: null,
+        guides: null
+    };
+
+    function cleanupCharts() {
+        if (charts.monthly instanceof window.Chart) {
+            charts.monthly.destroy();
+            charts.monthly = null;
+        }
+        if (charts.guides instanceof window.Chart) {
+            charts.guides.destroy();
+            charts.guides = null;
+        }
+    }
+
+    // Options de thème Sucre Fraise pour Chart.js
+    function getChartThemeOptions() {
+        const textColor = '#374151';           // gray-700
+        const gridColor = 'rgba(244, 63, 107, 0.08)'; // fraise transparent
+        const borderColor = '#fecdd5';         // fraise-200
+
+        return {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        color: textColor,
+                        font: {
+                            size: 12,
+                            family: "'Inter', sans-serif"
+                        },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#ffffff',
+                    titleColor: '#881543',       // fraise-900
+                    bodyColor: '#374151',        // gray-700
+                    borderColor: '#fecdd5',      // fraise-200
+                    borderWidth: 1,
+                    padding: 14,
+                    displayColors: true,
+                    usePointStyle: true,
+                    titleFont: {
+                        size: 14,
+                        weight: 'bold',
+                        family: "'Poppins', sans-serif"
+                    },
+                    bodyFont: {
+                        size: 13,
+                        family: "'Inter', sans-serif"
+                    },
+                    boxPadding: 6,
+                    cornerRadius: 8
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1,
+                        color: textColor,
+                        padding: 8
+                    },
+                    grid: {
+                        color: gridColor,
+                        drawBorder: false
+                    },
+                    border: {
+                        color: borderColor
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: textColor,
+                        padding: 8
+                    },
+                    grid: {
+                        color: gridColor,
+                        drawBorder: false
+                    },
+                    border: {
+                        color: borderColor
+                    }
+                }
+            }
+        };
+    }
+
+    function initializeCharts() {
+        if (typeof window.Chart === 'undefined') {
+            console.error('Chart.js not loaded');
+            return;
+        }
+
+        cleanupCharts();
+
+        const chartOptions = getChartThemeOptions();
+        const accentColor = '#f43f6b'; // fraise-500
+
+        const monthlyChartEl = document.getElementById('monthlyChart');
+        const guidesChartEl = document.getElementById('guidesChart');
+
+        if (monthlyChartEl) {
+            try {
+                charts.monthly = new window.Chart(monthlyChartEl, {
+                    type: 'line',
+                    data: {
+                        labels: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin"],
+                        datasets: [{
+                            label: 'Nombre de commandes',
+                            data: [12, 19, 8, 15, 22, 18],
+                            borderColor: accentColor,
+                            backgroundColor: 'rgba(244, 63, 107, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: accentColor,
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: chartOptions
+                });
+            } catch (error) {
+                console.error('Error creating monthly chart:', error);
+            }
+        }
+
+        if (guidesChartEl) {
+            try {
+                charts.guides = new window.Chart(guidesChartEl, {
+                    type: 'bar',
+                    data: {
+                        labels: ["Marie", "Sophie", "Claire", "Anne", "Julie"],
+                        datasets: [{
+                            label: 'Commandes',
+                            data: [8, 6, 5, 4, 3],
+                            backgroundColor: 'rgba(244, 63, 107, 0.6)',
+                            borderColor: accentColor,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            hoverBackgroundColor: accentColor
+                        }]
+                    },
+                    options: chartOptions
+                });
+            } catch (error) {
+                console.error('Error creating guides chart:', error);
+            }
+        }
+    }
+
+    function setupCharts() {
+        initializeCharts();
+    }
+
+    window.initDashboardCharts = function() {
+        setupCharts();
+    };
+
+    document.addEventListener('turbo:load', () => {
+        window.initDashboardCharts();
+    });
+
+    document.addEventListener('turbo:render', () => {
+        window.initDashboardCharts();
+    });
+
+    document.addEventListener('turbo:before-render', () => {
+        cleanupCharts();
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', window.initDashboardCharts);
+    } else {
+        window.initDashboardCharts();
+    }
+</script>

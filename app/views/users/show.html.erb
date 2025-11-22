@@ -1,0 +1,191 @@
+<div class="max-w-4xl mx-auto">
+  <!-- Header Card -->
+  <div class="card-flat p-8 mb-6">
+    <div class="flex items-center space-x-6">
+      <div class="flex-shrink-0">
+        <% if @user.avatar_url.present? %>
+          <%= image_tag @user.avatar_url_with_size(200),
+              alt: @user.name,
+              loading: "lazy",
+              onerror: "this.style.display='none'; this.nextElementSibling.style.display='flex';",
+              class: "h-24 w-24 rounded-full ring-4 ring-fraise-200" %>
+          <div class="h-24 w-24 rounded-full bg-gradient-to-br from-fraise-400 to-fraise-600 hidden items-center justify-center ring-4 ring-fraise-200">
+            <span class="text-3xl font-bold text-white"><%= @user.name&.first&.upcase || "?" %></span>
+          </div>
+        <% else %>
+          <div class="h-24 w-24 rounded-full bg-gradient-to-br from-fraise-400 to-fraise-600 flex items-center justify-center ring-4 ring-fraise-200">
+            <span class="text-3xl font-bold text-white"><%= @user.name&.first&.upcase || "?" %></span>
+          </div>
+        <% end %>
+      </div>
+      <div class="flex-1">
+        <p class="text-sm font-medium text-gray-400"><%= t('.welcome_back') %></p>
+        <h1 class="text-3xl font-bold text-fraise-900 mt-1"><%= @user.name %></h1>
+        <p class="text-sm text-gray-500 mt-1"><%= @user.email_address %></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Form Card -->
+  <div class="card-flat p-8 mb-6">
+    <h2 class="section-title mb-6"><%= t('.profile_settings') %></h2>
+
+    <%= form_with model: @user, url: user_path, method: :patch, class: "space-y-6" do |form| %>
+      <% if @user.errors.any? %>
+        <div class="alert-error">
+          <div class="flex items-start gap-3">
+            <span class="icon icon-exclamation-circle text-fraise-600 mt-0.5"></span>
+            <div>
+              <h3 class="text-sm font-medium mb-2">
+                <%= pluralize(@user.errors.count, "erreur") %> ont empêché l'enregistrement de ce profil :
+              </h3>
+              <ul class="list-disc list-inside space-y-1 text-sm text-fraise-700">
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <div>
+        <%= form.label :nickname, t('.nickname_label'), class: "label" %>
+        <%= form.text_field :nickname,
+            placeholder: t('.nickname_label'),
+            class: "input" %>
+      </div>
+
+      <div>
+        <%= form.label :phone_number, t('.phone_number_label'), class: "label" %>
+        <%= form.number_field :phone_number,
+            placeholder: t('.phone_number_label'),
+            pattern: "[0-9]*",
+            inputmode: "numeric",
+            class: "input" %>
+      </div>
+
+      <div>
+        <%= form.submit t('.save_button'), class: "btn-primary w-full sm:w-auto" %>
+      </div>
+
+      <% if @user.oauth_user? %>
+        <div class="border-t border-gray-200 pt-6">
+          <% if @user.password_digest.present? %>
+            <h3 class="text-sm font-medium text-gray-700 mb-2"><%= t('.change_password') %></h3>
+            <p class="text-xs text-gray-400 mb-4"><%= t('.change_password_help') %></p>
+          <% else %>
+            <h3 class="text-sm font-medium text-sucre-700 mb-2"><%= t('.set_password_warning') %></h3>
+            <p class="text-xs text-fraise-600 font-medium mb-4"><%= t('.set_password_help') %></p>
+          <% end %>
+          <%= form.label :password, t('.password_label'), class: "label" %>
+          <%= form.password_field :password,
+              placeholder: "Minimum 8 caractères",
+              class: "input" %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Account Information Card -->
+  <div class="card-flat p-8 mb-6">
+    <h2 class="section-title mb-6"><%= t('.account_information') %></h2>
+
+    <dl class="space-y-4">
+      <div class="flex items-center justify-between py-4 border-b border-gray-100">
+        <dt class="text-sm font-medium text-gray-500"><%= t('.full_name') %></dt>
+        <dd class="text-sm text-gray-900 font-medium"><%= @user.name %></dd>
+      </div>
+
+      <div class="flex items-center justify-between py-4 border-b border-gray-100">
+        <dt class="text-sm font-medium text-gray-500"><%= t('.email_address') %></dt>
+        <dd class="text-sm text-gray-900 font-medium"><%= @user.email_address %></dd>
+      </div>
+
+      <div class="flex items-center justify-between py-4 border-b border-gray-100">
+        <dt class="text-sm font-medium text-gray-500"><%= t('.phone_number') %></dt>
+        <dd class="text-sm text-gray-900 font-medium"><%= @user.phone_number.presence || "-" %></dd>
+      </div>
+
+      <div class="flex items-center justify-between py-4 border-b border-gray-100">
+        <dt class="text-sm font-medium text-gray-500"><%= t('.account_type') %></dt>
+        <dd class="flex items-center gap-4">
+          <% if @user.oauth_user? %>
+            <span class="badge bg-blue-100 text-blue-800">
+              <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+              <%= t('.google_account') %>
+            </span>
+          <% else %>
+            <span class="badge-neutral"><%= t('.email_password') %></span>
+          <% end %>
+
+          <% if @user.oauth_user? %>
+            <% if @user.password_digest.present? %>
+              <%= button_to unlink_google_user_path, method: :delete,
+                  data: { turbo_confirm: t('.confirm_unlink_google') },
+                  class: "text-xs text-fraise-600 hover:text-fraise-700 font-medium bg-transparent border-0 p-0 cursor-pointer transition-colors" do %>
+                <%= t('.unlink_google') %>
+              <% end %>
+            <% else %>
+              <span class="text-xs text-gray-400 font-medium cursor-not-allowed"><%= t('.unlink_google') %></span>
+            <% end %>
+          <% else %>
+            <%= button_to t('.link_google'), link_google_user_path, method: :post,
+                class: "text-xs link font-medium bg-transparent border-0 p-0 cursor-pointer" %>
+          <% end %>
+        </dd>
+      </div>
+
+      <% if !@user.oauth_user? || !@user.password_digest.present? %>
+        <% if !@user.password_digest.present? %>
+          <div class="alert-warning">
+            <div class="flex items-center gap-3">
+              <span class="icon icon-exclamation-circle text-sucre-700"></span>
+              <p class="text-xs font-medium"><%= t('.warning_set_password_to_unlink') %></p>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+
+      <div class="flex items-center justify-between py-4">
+        <dt class="text-sm font-medium text-gray-500"><%= t('.role') %></dt>
+        <dd>
+          <% case @user.role %>
+          <% when "admin" %>
+            <span class="badge bg-purple-100 text-purple-800">
+              <span class="h-1.5 w-1.5 rounded-full bg-purple-500"></span>
+              <%= t('.administrator') %>
+            </span>
+          <% when "moderator" %>
+            <span class="badge-warning">
+              <span class="h-1.5 w-1.5 rounded-full bg-sucre-500"></span>
+              <%= t('.moderator') %>
+            </span>
+          <% else %>
+            <span class="badge-success">
+              <span class="h-1.5 w-1.5 rounded-full bg-nature-500"></span>
+              <%= t('.user') %>
+            </span>
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Actions Card -->
+  <div class="card-flat p-8">
+    <h2 class="section-title mb-6"><%= t('.danger_zone') %></h2>
+
+    <div class="flex flex-col sm:flex-row gap-4">
+      <%= button_to session_path, method: :delete, class: "btn-secondary" do %>
+        <span class="icon icon-sign-out-alt"></span>
+        <%= t('.sign_out') %>
+      <% end %>
+
+      <%= button_to user_path, method: :delete, data: { turbo_confirm: t('.confirm_delete') }, class: "btn bg-gradient-to-r from-red-500 to-red-600 text-white shadow-lg hover:from-red-600 hover:to-red-700" do %>
+        <span class="icon icon-trash"></span>
+        <%= t('.delete_account') %>
+      <% end %>
+    </div>
+  </div>
+</div>

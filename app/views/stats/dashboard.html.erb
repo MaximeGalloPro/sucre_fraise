@@ -1,0 +1,52 @@
+<% content_for :head do %>
+    <meta name="turbo-visit-control" content="reload">
+    <%= javascript_include_tag "chart.min", "data-turbo-track": "reload" %>
+<% end %>
+
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="section-title text-3xl">
+            Tableau de bord
+        </h1>
+        <p class="section-subtitle mt-1">Vue d'ensemble de vos commandes de fruits</p>
+    </div>
+
+    <!-- Cartes de statistiques -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="card-flat">
+            <div class="text-center">
+                <h6 class="text-sm font-medium text-gray-500 mb-2">Total Commandes</h6>
+                <h2 class="text-4xl font-bold text-fraise-600 mb-1"><%= @stats[:total_hikes] %></h2>
+                <small class="text-xs text-gray-400">Sur l'année en cours</small>
+            </div>
+        </div>
+
+        <div class="card-flat">
+            <div class="text-center">
+                <h6 class="text-sm font-medium text-gray-500 mb-2">Quantité Totale</h6>
+                <h2 class="text-4xl font-bold text-fraise-600 mb-1"><%= number_with_precision(@stats[:total_distance], precision: 1, separator: '.', delimiter: '') %> kg</h2>
+                <small class="text-xs text-gray-400">Fruits commandés</small>
+            </div>
+        </div>
+
+        <div class="card-flat">
+            <div class="text-center">
+                <h6 class="text-sm font-medium text-gray-500 mb-2">Montant Total</h6>
+                <h2 class="text-4xl font-bold text-fraise-600 mb-1"><%= number_with_precision(@stats[:total_elevation], precision: 0, separator: '.', delimiter: '') %> €</h2>
+                <small class="text-xs text-gray-400">Chiffre d'affaires</small>
+            </div>
+        </div>
+
+        <div class="card-flat">
+            <div class="text-center">
+                <h6 class="text-sm font-medium text-gray-500 mb-2">Clients Actifs</h6>
+                <h2 class="text-4xl font-bold text-fraise-600 mb-1"><%= @stats[:active_guides] %></h2>
+                <small class="text-xs text-gray-400">Ce mois-ci</small>
+            </div>
+        </div>
+    </div>
+
+    <%= render partial: "chart" %>
+    <%= render partial: "list" %>
+</div>

@@ -1,0 +1,88 @@
+<div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
+  <div class="sm:mx-auto sm:w-full sm:max-w-md">
+    <!-- Logo -->
+    <div class="flex justify-center mb-6">
+      <div class="logo-icon-lg">
+        <span class="icon icon-strawberry w-7 h-7"></span>
+      </div>
+    </div>
+    <h2 class="text-center text-3xl font-bold text-gradient-fraise">
+      <%= t('.title') %>
+    </h2>
+    <p class="mt-2 text-center text-sm text-gray-500">
+      <%= t('.subtitle') %>
+    </p>
+  </div>
+
+  <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+    <div class="card-flat p-8">
+      <% if @user.errors.any? %>
+        <div class="alert-error mb-6">
+          <div class="flex items-start gap-3">
+            <span class="icon icon-exclamation-circle text-fraise-600 mt-0.5"></span>
+            <div>
+              <h3 class="text-sm font-medium mb-2">
+                <%= pluralize(@user.errors.count, "erreur") %> ont empêché la création de ce compte :
+              </h3>
+              <ul class="list-disc list-inside space-y-1 text-sm text-fraise-700">
+                <% @user.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <% end %>
+
+      <%= form_with model: @user, url: user_path, class: "space-y-6" do |form| %>
+        <div>
+          <%= form.label :name, t('.name_label'), class: "label" %>
+          <%= form.text_field :name,
+              required: true,
+              autofocus: true,
+              placeholder: "Marie Dupont",
+              class: "input" %>
+        </div>
+
+        <div>
+          <%= form.label :email_address, t('.email_label'), class: "label" %>
+          <%= form.email_field :email_address,
+              required: true,
+              autocomplete: "username",
+              placeholder: "vous@exemple.com",
+              class: "input" %>
+        </div>
+
+        <div>
+          <%= form.label :password, t('.password_label'), class: "label" %>
+          <%= form.password_field :password,
+              required: true,
+              autocomplete: "new-password",
+              placeholder: "Minimum 8 caractères",
+              maxlength: 72,
+              class: "input" %>
+        </div>
+
+        <div>
+          <%= label_tag :invitation_code, t('.invitation_code_label'), class: "label" %>
+          <%= password_field_tag :invitation_code, nil,
+              required: true,
+              placeholder: t('.invitation_code_placeholder'),
+              class: "input" %>
+          <p class="mt-1.5 text-xs text-gray-400">Demandez le code à l'administrateur</p>
+        </div>
+
+        <div>
+          <%= form.submit t('.create_button'), class: "btn-primary w-full" %>
+        </div>
+      <% end %>
+
+      <div class="mt-6 text-center">
+        <p class="text-sm text-gray-500">
+          <%= t('.already_have_account') %>
+          <%= link_to t('.sign_in'), new_session_path, class: "font-medium link" %>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
